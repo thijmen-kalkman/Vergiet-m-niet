@@ -5,6 +5,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Plantenzorg App</title>
+  <script>
+    function acceptCookies() {
+      document.getElementById('cookie-modal').style.display = 'none';
+      document.getElementById('login-modal').style.display = 'flex';
+    }
+    function rejectCookies() {
+      alert("Cookies geweigerd. Gegevens worden deze sessie tijdelijk onthouden.");
+      document.getElementById('cookie-modal').style.display = 'none';
+      document.getElementById('login-modal').style.display = 'flex';
+    }
+  </script>
   <style>
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f5; color: #1a251c; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     .app-container { flex: 1; display: none; flex-direction: column; height: 100%; }
@@ -44,102 +55,4 @@
     .dot.watered { background-color: #4caf50; }
     .dot.scheduled { background-color: #fbc02d; }
     .dot.repotting { background-color: #795548; }
-    #info-box { margin-top: 10px; padding: 10px; background: #f1f8e9; border-left: 4px solid #7cb342; display: none; font-size: 0.9em; line-height: 1.4em; }
-    
-    .upload-box { border: 2px dashed #4caf50; border-radius: 12px; padding: 25px; text-align: center; background: #ffffff; cursor: pointer; transition: background 0.2s; margin-bottom: 15px; }
-    .upload-box:hover { background: #f1f8e9; }
-
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #d2ded5; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 100; }
-    .nav-item { text-align: center; color: #556b5a; cursor: pointer; font-size: 0.85em; font-weight: bold; flex: 1; padding: 5px; }
-    .nav-item.active { color: #2e7d32; border-bottom: 3px solid #4caf50; }
-    .nav-icon { font-size: 1.4em; display: block; margin-bottom: 4px; }
-
-    .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-    .modal { background: white; padding: 25px; border-radius: 12px; width: 85%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-    .modal h3 { color: #2e7d32; margin-top: 0; }
-    .modal-btn { width: 100%; margin-top: 10px; padding: 10px; border-radius: 6px; font-weight: bold; }
-    .modal-btn.secondary { background: #e0e0e0; color: #333; margin-top: 5px;}
-    .form-group { margin-bottom: 12px; text-align: left; }
-    .form-group label { display: block; font-size: 0.85em; font-weight: bold; margin-bottom: 4px; color: #1a251c; }
-    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
-    .checkbox-group { display: flex; align-items: center; gap: 10px; font-size: 0.85em; text-align: left; margin-top: 10px; color: #555;}
-    
-    #status-alert { padding: 12px; border-radius: 8px; margin-bottom: 15px; display: none; font-weight: bold; background-color: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; }
-  </style>
-</head>
-<body>
-
-<!-- COOKIE MELDING -->
-<div id="cookie-modal" class="overlay">
-  <div class="modal">
-    <h3>🍪 Cookies & Privacy</h3>
-    <p style="font-size: 0.9em; color:#555;">We gebruiken functionele cookies om de sessiegegevens en plantenstatistieken veilig op te slaan.</p>
-    <button type="button" class="modal-btn" onclick="acceptCookies()">Accepteren</button>
-    <button type="button" class="modal-btn secondary" onclick="rejectCookies()">Weigeren</button>
-  </div>
-</div>
-
-<!-- LOGIN MELDING -->
-<div id="login-modal" class="overlay" style="display: none;">
-  <div class="modal">
-    <h3>🔐 Gmail Account Inloggen</h3>
-    <p style="font-size:0.85em; color:#555;">Vul je Gmail adres in om je eigen planten permanent op te slaan:</p>
-    <div class="form-group">
-      <input type="email" id="login-user" placeholder="jouwnaam@gmail.com" required>
-    </div>
-    <div class="form-group">
-      <input type="password" id="login-pass" placeholder="Wachtwoord" required>
-    </div>
-    <div class="checkbox-group">
-      <input type="checkbox" id="save-data" checked>
-      <label for="save-data">Stuur inlogbevestiging & sla mijn data op</label>
-    </div>
-    <button type="button" class="modal-btn" onclick="doLogin()">Inloggen & Gmail Koppelen</button>
-  </div>
-</div>
-
-<!-- PLANT HANDMATIG TOEVOEGEN -->
-<div id="add-plant-modal" class="overlay" style="display: none;">
-  <div class="modal">
-    <h3>🌱 Nieuwe Plant Toevoegen</h3>
-    <div class="form-group">
-      <label>Naam van de plant (bijv. Monstera of Pannenkoekplant):</label>
-      <input type="text" id="new-plant-name" placeholder="Typ naam..." oninput="checkPlantInfoOnType()">
-      <div id="plant-lookup-status" style="font-size:0.85em; font-weight:bold; margin-top:6px;"></div>
-    </div>
-    
-    <div id="manual-fields-container" style="display:none;">
-      <div class="form-group">
-        <label>Groeifase (bepaalt water & verpottijd):</label>
-        <select id="new-plant-fase" onchange="pasWaterAanOpFase()">
-          <option value="Zaadje">Zaadje (1/3 water, verpotten na ±3 mnd)</option>
-          <option value="Net ontkiemd">Net ontkiemd (1/3 water, verpotten na ±5 mnd)</option>
-          <option value="Iets groter">Iets groter (1/2 water, verpotten na ±9 mnd)</option>
-          <option value="Volwassen" selected>Volwassen (Normaal, verpotten na ±2 jaar)</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Water interval (dagen):</label><input type="number" id="new-plant-interval" placeholder="bijv. 7"></div>
-      <div class="form-group"><label>Hoeveelheid water (ml):</label><input type="text" id="new-plant-amount" placeholder="bijv. 100 ml" oninput="updateBasisWaterHandmatig()"></div>
-      <div class="form-group"><label>Potgrootte / Hoogte (bijv. 8 cm = kleine pot):</label><input type="text" id="new-plant-grootte" placeholder="bijv. 12 cm"></div>
-    </div>
-
-    <button type="button" class="modal-btn" id="btn-submit-plant" onclick="submitNewPlant()" style="display:none;">Plant Toevoegen</button>
-    <button type="button" class="modal-btn secondary" onclick="closeAddModal()">Annuleren</button>
-  </div>
-</div>
-
-<!-- HOOFD APP CONTAINER -->
-<div id="main-app" class="app-container">
-  
-  <!-- TAB 1: HOME -->
-  <div id="home-screen" class="screen active">
-    <h2>🌿 Mijn Tuin <button type="button" class="btn-add" onclick="openAddModal()">+ Plant</button></h2>
-    <div id="status-alert"></div>
-    <button type="button" class="btn-all" onclick="waterPlant('ALLE')">💧 Geef ALLE Planten Water</button>
-    <div id="planten-lijst">Laden...</div>
-  </div>
-
-  <!-- TAB 2: AGENDA -->
-  <div id="agenda-screen" class="screen">
-    <h2>📅 Water & Verpot Agenda</h2>
-    <div class
+    #info-box { margin-top: 10px; padding: 10px;
